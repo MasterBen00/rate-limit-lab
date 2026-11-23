@@ -25,7 +25,7 @@
   "ratelimits": [
     {
       "name": "API_LIMITER",
-      "namespace_id": "4301",
+      "namespace_id": "4311",
       "simple": { "limit": 250, "period": 10 }
     }
   ]

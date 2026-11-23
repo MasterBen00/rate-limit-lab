@@ -88,7 +88,7 @@ Uses the free Workers plan (SQLite-backed Durable Objects and the Rate Limiting 
    npx wrangler login
    ```
 
-2. **(Optional) choose a rate-limit namespace id.** `ratelimits[0].namespace_id` in `wrangler.jsonc` (`"4301"`) only needs to be a number that's unique within your account.
+2. **(Optional) choose a rate-limit namespace id.** `ratelimits[0].namespace_id` in `wrangler.jsonc` (`"4311"`) only needs to be a number that's unique within your account.
 
 3. **No storage to create.** The `LabSession` Durable Object class is created by the `migrations` entry on first deploy. No KV, D1 or R2.
 
