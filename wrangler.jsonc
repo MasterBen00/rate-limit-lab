@@ -28,8 +28,8 @@
       "namespace_id": "4311",
       "simple": { "limit": 250, "period": 10 }
     }
-  ]
+  ],
 
-  // Custom domain (uncomment after the first deploy, or add it in the dashboard):
-  // "routes": [{ "pattern": "ratelimit.baniamin.com", "custom_domain": true }]
+  // Custom domain on baniamin.com (Cloudflare creates the DNS record on deploy).
+  "routes": [{ "pattern": "ratelimit.baniamin.com", "custom_domain": true }]
 }
