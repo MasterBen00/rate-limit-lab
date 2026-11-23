@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rate-limit-lab",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // The Vue SPA. Anything that isn't /api/* is served from here; unknown
+  // paths (e.g. /compare) fall back to index.html for client-side routing.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // One Durable Object instance per lab session. It holds the limiter state and
+  // makes every allow/deny decision single-threaded, exactly like a real limiter.
+  "durable_objects": {
+    "bindings": [{ "name": "LABS", "class_name": "LabSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LabSession"] }],
+
+  // Abuse protection for the public API: at most 250 lab requests per 10 s per IP
+  // (the UI's fastest stream is 20 req/s). namespace_id must be unique in your account.
+  "ratelimits": [
+    {
+      "name": "API_LIMITER",
+      "namespace_id": "4301",
+      "simple": { "limit": 250, "period": 10 }
+    }
+  ]
+
+  // Custom domain (uncomment after the first deploy, or add it in the dashboard):
+  // "routes": [{ "pattern": "ratelimit.baniamin.com", "custom_domain": true }]
+}
