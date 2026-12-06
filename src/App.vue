@@ -12,7 +12,10 @@ import ThemeToggle from './components/ThemeToggle.vue'
         <span class="font-display truncate text-[1.35rem] font-bold tracking-tight">Rate Limit Lab</span>
         <span class="chip ml-1 hidden md:inline-flex">5 algorithms · real limiter</span>
       </RouterLink>
-      <ThemeToggle />
+      <div class="flex items-center gap-2">
+        <RouterLink to="/replay" class="btn btn-ghost btn-sm">Replay</RouterLink>
+        <ThemeToggle />
+      </div>
     </header>
 
     <main class="flex-1 pb-16">
@@ -26,7 +29,7 @@ import ThemeToggle from './components/ThemeToggle.vue'
         Made by
         <a href="https://baniamin.com" class="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-signal">Baniamin Shams</a>
       </p>
-      <p class="eyebrow text-center !tracking-[0.12em]">Decisions made in a Durable Object · not in your browser</p>
+      <p class="eyebrow text-center !tracking-[0.12em]">Live decisions on the server · replay in your browser</p>
     </footer>
   </div>
 </template>

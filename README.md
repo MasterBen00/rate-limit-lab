@@ -9,6 +9,7 @@ The limiters are **real**. Every request goes to the Worker, and a Durable Objec
 - **Traffic:** single request, burst of N (sent in parallel), steady stream at X req/s, spiky (1 req/s plus a burst every 4 s)
 - **Live state:** token tank, draining queue, window counters and boundaries, timestamp log, weighted counter estimate
 - **Compare mode** (`/compare`): the same request hits two limiters at the same instant, side by side
+- **Deterministic replay** (`/replay`): edit timestamps or load recent live requests and replay them locally with step, pause and reset. The fixed-window boundary preset compares two bursts one millisecond apart.
 - **Real headers:** `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, `RateLimit-Policy`, `Retry-After`, and a real `429` when denied
 - Light and dark theme, responsive down to 375 px, respects `prefers-reduced-motion`
 

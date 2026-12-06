@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { advance, type LaneId } from '../../shared/limiter'
+import { LIVE_TRACE_KEY, MAX_TRACE_REQUESTS } from '../../shared/replay'
 import ExplainPanel from '../components/ExplainPanel.vue'
 import HeadersPanel from '../components/HeadersPanel.vue'
 import LaneConfigurator from '../components/LaneConfigurator.vue'
@@ -13,6 +14,7 @@ import { useLab } from '../lib/useLab'
 import { useNow } from '../lib/useNow'
 
 const props = defineProps<{ compare: boolean }>()
+const router = useRouter()
 
 const lab = useLab(() => props.compare)
 const { lanes, lastResponse, error } = lab
@@ -73,6 +75,18 @@ function toggleStream() {
   else start()
 }
 
+function replayLive() {
+  const timestamps = lanes.a.events.map((event) => event.t).sort((a, b) => a - b).slice(-MAX_TRACE_REQUESTS)
+  if (!timestamps.length) return
+  try {
+    sessionStorage.setItem(LIVE_TRACE_KEY, JSON.stringify({ timestamps, configs: active.value.map((id) => lanes[id].config) }))
+  } catch {
+    lab.error.value = 'Browser storage is unavailable. The live trace could not be opened in replay.'
+    return
+  }
+  void router.push({ name: 'replay', query: { source: 'live' } })
+}
+
 async function reset() {
   stop()
   await lab.resetAll()
@@ -122,6 +136,7 @@ watch(
     <section class="rise card card-glow p-4 sm:p-6" style="animation-delay: 40ms" aria-label="Traffic">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-display text-lg font-semibold tracking-tight">Send traffic</h2>
+        <button type="button" class="btn btn-ghost btn-sm mt-2" :disabled="!lanes.a.events.length" @click="replayLive">Replay recent requests</button>
         <p class="font-mono text-xs text-faint">
           <template v-if="compare">same request → both limiters, same instant</template>
           <template v-else>POST /api/lab/:session/hit</template>

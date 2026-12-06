@@ -8,6 +8,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'lab', component: () => import('./pages/LabPage.vue'), props: { compare: false } },
     { path: '/compare', name: 'compare', component: () => import('./pages/LabPage.vue'), props: { compare: true } },
+    { path: '/replay', name: 'replay', component: () => import('./pages/ReplayPage.vue') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
   ],
   scrollBehavior: () => ({ top: 0 }),
