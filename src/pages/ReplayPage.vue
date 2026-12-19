@@ -2,7 +2,10 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { DEFAULT_PARAMS, sanitizeConfig, type AlgorithmId, type LaneConfig } from '../../shared/limiter'
-import { LIVE_TRACE_KEY, MAX_TRACE_REQUESTS, boundaryTrace, formatReplayDecision, parseTrace, replayTrace } from '../../shared/replay'
+import {
+  LIVE_TRACE_KEY, MAX_TRACE_REQUESTS, SHARE_REPLAY_PREFIX, boundaryTrace, formatReplayDecision,
+  parseTrace, readReplayHash, replayHash, replayTrace,
+} from '../../shared/replay'
 import LaneConfigurator from '../components/LaneConfigurator.vue'
 
 const route = useRoute()
@@ -14,8 +17,10 @@ const cursor = ref(0)
 const playing = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const sourceNote = ref('')
+const shareNote = ref('')
+const manualLink = ref('')
 
-if (route.query.source === 'live') {
+function loadLiveTrace() {
   sourceNote.value = 'No live trace is available. The boundary preset is ready to replay.'
   try {
     const saved = JSON.parse(sessionStorage.getItem(LIVE_TRACE_KEY) ?? 'null') as { timestamps?: number[]; configs?: unknown[] } | null
@@ -43,6 +48,21 @@ const rows = computed(() => {
 const shown = computed(() => rows.value.slice(0, cursor.value))
 const complete = computed(() => cursor.value >= rows.value.length)
 
+async function copyReplayLink() {
+  const url = new URL(window.location.href)
+  url.search = ''
+  url.hash = replayHash(trace.value.times, configs.value.a, configs.value.b)
+  manualLink.value = ''
+  shareNote.value = ''
+  try {
+    await navigator.clipboard.writeText(url.href)
+    shareNote.value = 'Replay link copied.'
+  } catch {
+    manualLink.value = url.href
+    shareNote.value = 'Copy the replay link from the field below.'
+  }
+}
+
 function pause() {
   clearInterval(timer)
   playing.value = false
@@ -69,7 +89,26 @@ function loadBoundary() {
   reset()
 }
 
-watch([text, configs], reset, { deep: true })
+watch([() => route.hash, () => route.query.source], ([hash, source]) => {
+  loadBoundary()
+  if (hash.startsWith(SHARE_REPLAY_PREFIX)) {
+    const shared = readReplayHash(hash)
+    if (shared) {
+      configs.value = { a: shared.a, b: shared.b }
+      text.value = shared.times.join('\n')
+      sourceNote.value = 'Loaded timestamps and both limiter settings from a shared link.'
+    } else {
+      sourceNote.value = 'This replay link could not be loaded. The boundary preset is ready to replay.'
+    }
+  } else if (source === 'live') {
+    loadLiveTrace()
+  }
+}, { immediate: true })
+watch([text, configs], () => {
+  reset()
+  shareNote.value = ''
+  manualLink.value = ''
+}, { deep: true })
 onBeforeUnmount(pause)
 </script>
 
@@ -78,7 +117,12 @@ onBeforeUnmount(pause)
     <header class="max-w-2xl">
       <h1 class="font-display text-4xl font-bold tracking-tight">Replay request traffic</h1>
       <p class="mt-3 text-muted">Give both limiters the same timestamps and step through their decisions. Playback uses the lab’s limiter logic locally and sends no HTTP requests.</p>
-      <RouterLink class="btn btn-ghost btn-sm mt-3" to="/">Open live lab</RouterLink>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <RouterLink class="btn btn-ghost btn-sm" to="/">Open live lab</RouterLink>
+        <button type="button" class="btn btn-sm" :disabled="Boolean(trace.error)" @click="copyReplayLink">Copy replay link</button>
+      </div>
+      <p role="status" class="mt-2 text-sm text-muted">{{ shareNote }}</p>
+      <input v-if="manualLink" class="field mt-2" aria-label="Replay link" :value="manualLink" readonly @focus="($event.target as HTMLInputElement).select()" />
     </header>
     <section class="card space-y-3 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">

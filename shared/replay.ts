@@ -1,7 +1,26 @@
-import { decide, initialState, type Decision, type LaneConfig } from './limiter'
+import { decide, initialState, sanitizeConfig, type Decision, type LaneConfig } from './limiter'
 
 export const MAX_TRACE_REQUESTS = 250
 export const LIVE_TRACE_KEY = 'rate-limit-lab:replay'
+export const SHARE_REPLAY_PREFIX = '#replay='
+
+export function replayHash(times: number[], a: LaneConfig, b: LaneConfig): string {
+  return SHARE_REPLAY_PREFIX + encodeURIComponent(JSON.stringify([times.join(' '), a, b]))
+}
+
+export function readReplayHash(hash: string) {
+  if (!hash.startsWith(SHARE_REPLAY_PREFIX) || hash.length > 6000) return null
+  try {
+    const snapshot: unknown = JSON.parse(decodeURIComponent(hash.slice(SHARE_REPLAY_PREFIX.length)))
+    if (!Array.isArray(snapshot) || snapshot.length !== 3 || typeof snapshot[0] !== 'string') return null
+    const a = sanitizeConfig(snapshot[1])
+    const b = sanitizeConfig(snapshot[2])
+    if (!a || !b) return null
+    return { times: parseTrace(snapshot[0]), a, b }
+  } catch {
+    return null
+  }
+}
 
 export function parseTrace(input: string): number[] {
   const values = input.trim().split(/[\s,]+/)
