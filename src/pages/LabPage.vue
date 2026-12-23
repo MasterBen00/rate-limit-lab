@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { advance, type LaneId } from '../../shared/limiter'
 import { LIVE_TRACE_KEY, MAX_TRACE_REQUESTS } from '../../shared/replay'
+import CodePanel from '../components/CodePanel.vue'
 import ExplainPanel from '../components/ExplainPanel.vue'
 import HeadersPanel from '../components/HeadersPanel.vue'
 import LaneConfigurator from '../components/LaneConfigurator.vue'
@@ -235,6 +236,11 @@ watch(
     <div class="mt-6 grid gap-6" :class="compare ? 'lg:grid-cols-2' : 'lg:grid-cols-[1.4fr_1fr]'">
       <ExplainPanel v-for="id in active" :key="id" :algorithm="lanes[id].config.algorithm" :lane="compare ? id.toUpperCase() : undefined" />
       <HeadersPanel :response="lastResponse" :compare="compare" :class="compare ? 'lg:col-span-2' : 'self-start'" />
+    </div>
+
+    <!-- Code -->
+    <div class="mt-6 grid gap-6" :class="compare ? 'lg:grid-cols-2' : ''">
+      <CodePanel v-for="id in active" :key="id" :config="lanes[id].config" :lane="compare ? id.toUpperCase() : undefined" />
     </div>
   </div>
 </template>

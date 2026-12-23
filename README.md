@@ -10,6 +10,7 @@ The limiters are **real**. Every request goes to the Worker, and a Durable Objec
 - **Live state:** token tank, draining queue, window counters and boundaries, timestamp log, weighted counter estimate
 - **Compare mode** (`/compare`): the same request hits two limiters at the same instant, side by side
 - **Deterministic replay** (`/replay`): edit timestamps or load recent live requests and replay them locally with step, pause and reset. The fixed-window boundary preset compares two bursts one millisecond apart.
+- **Code to copy:** a Redis Lua script and a Spring Boot filter for each algorithm, filled in with the current settings. They are samples only; the lab does not use Redis. Tests run every script against the lab's own limiter
 - **Real headers:** `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, `RateLimit-Policy`, `Retry-After`, and a real `429` when denied
 - Light and dark theme, responsive down to 375 px, respects `prefers-reduced-motion`
 
@@ -119,15 +120,17 @@ src/
   lib/useLab.ts         lane state, sending requests, clock offset, counters
   lib/api.ts            fetch wrappers (reads the real RateLimit headers)
   lib/algorithms.ts     explanations, pros/cons, labels
+  lib/codeSamples.ts    Redis Lua and Spring Boot versions of each limiter
   lib/session.ts        session id in localStorage
   lib/useNow.ts         animation clock (slows to 2 Hz under prefers-reduced-motion)
   pages/                LabPage (single + compare), NotFoundPage
-  components/           StateViz, TimelineChart (canvas), LaneConfigurator, LaneStats, HeadersPanel, ExplainPanel, ...
+  components/           StateViz, TimelineChart (canvas), LaneConfigurator, LaneStats, HeadersPanel, ExplainPanel, CodePanel, ...
   style.css             Tailwind v4 + Midnight Signal tokens (dark and light)
 worker/
   index.ts              Hono API, validation, abuse guard, RateLimit headers
   lab-session.ts        LabSession Durable Object (serialized decisions, idle cleanup)
 test/limiter.test.ts    algorithm unit tests
+test/code-samples.test.ts  Lua samples checked against shared/limiter.ts
 wrangler.jsonc          Worker, assets, Durable Object and rate-limit bindings
 ```
 
