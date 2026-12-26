@@ -137,3 +137,7 @@ wrangler.jsonc          Worker, assets, Durable Object and rate-limit bindings
 ---
 
 Made by [Baniamin Shams](https://baniamin.com).
+
+## Licence
+
+The code is open source under the [MIT licence](LICENSE).
